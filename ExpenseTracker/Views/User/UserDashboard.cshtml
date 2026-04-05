@@ -1,0 +1,659 @@
+﻿@model ExpenseTracker.Models.UsersModel
+
+@{
+    Layout = "_Layout";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="~/css/site.css" rel="stylesheet" />
+<style>
+
+    :root {
+        --bg-light: #f8f9fa;
+        --bg-dark: #121212;
+        --card-light: #ffffff;
+        --card-dark: #1e1e1e;
+        --text-light: #212529;
+        --text-dark: #f8f9fa;
+    }
+
+    body.light-mode {
+        background-color: var(--bg-light);
+        color: var(--text-light);
+    }
+
+    body.dark-mode {
+        background-color: var(--bg-dark);
+        color: var(--text-dark);
+    }
+
+        body.dark-mode .card,
+        body.dark-mode .alert,
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            background-color: var(--card-dark);
+            color: var(--text-dark);
+            border-color: #2c2c2c;
+        }
+
+        body.dark-mode .text-muted {
+            color: #bbbbbb !important;
+        }
+
+        body.dark-mode .navbar {
+            background-color: #1a1a1a !important;
+        }
+
+        body.dark-mode .bg-secondary {
+            background-color: #2a2a2a !important;
+        }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        debugger;
+        loadRecentDetails();
+    });
+
+    function loadRecentDetails() {
+        debugger;
+        $.ajax({
+            url: '/User/GetRecentDetails',
+            type: 'GET',
+            success: function (res) {
+                $('#spRecentInvestor').text(res.investor ?? 'N/A');
+                $('#spRecentInvestment').text(res.investment ?? 'N/A');
+                $('#spRecentExpense').text(res.expense ?? 'N/A');
+            },
+            error: function () {
+                console.error('Failed to load recent details');
+            }
+        });
+    }
+</script>
+
+<script>
+    $(document).on('click', '.cancel-btn', function () {
+    $('#studentModal').modal('hide');
+        });
+
+    $(document).ready(function () {
+         // Open modal & load partial view
+        $("#AddIndustry").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateIndustry", "Industry")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show'); // ✅ Bootstrap way
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+</script>
+<script>
+    $(document).ready(function () {
+
+        $("#AddInvestment").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateInvestment", "Investment")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show');
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+</script>
+<script>
+         $(document).ready(function () {
+
+
+        // ADD INVESTOR
+        $("#AddInvestor").click(function () {
+            debugger;
+            $.ajax({
+                url: '@Url.Action("Createinvestor", "Investor")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show');
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+
+        // CLEAR MODAL
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+    });
+
+</script>
+<script>
+            $(document).ready(function () {
+
+        // Open modal & load partial view
+        $("#AddExpense").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateExpense", "Expense")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show'); // ✅ Bootstrap way
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+</script>
+<script>
+    $(document).on('click', '#btnSaveStudent', function () {
+
+        const form = $('#modalBody').find('form');
+
+        if (form.length === 0) {
+            alert('No form loaded');
+            return;
+        }
+
+        const url = form.data('save-url');
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: form.serialize(),
+            success: function (res) {
+
+                $('.text-danger').text('');
+
+                if (res.success) {
+                    $('#studentModal').modal('hide');
+                    location.reload();
+                }
+                else if (res.validationErrors) {
+                    $.each(res.validationErrors, function (key, value) {
+                        $('[data-valmsg-for="' + key + '"]').text(value);
+                    });
+                }
+                else {
+                    alert(res.message || 'Save failed');
+                }
+            },
+            error: function () {
+                alert('Something went wrong');
+            }
+        });
+    });
+</script>
+
+
+
+<div class="dashboard container-fluid px-2 px-md-4">
+
+    <div class="container mt-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body d-flex flex-column flex-md-row align-items-center text-center text-md-start">
+
+                <div class="me-md-4 mb-3 mb-md-0">
+                    @{
+                        var firstName = Context.Session.GetString("FirstName");
+                        var initial = !string.IsNullOrEmpty(firstName)
+                        ? firstName.Substring(0, 1).ToUpper()
+                        : "U";
+                    }
+
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                         style="width:70px;height:70px;font-size:28px;">
+                        @initial
+                    </div>
+                </div>
+
+                <div>
+                    <h5 class="mb-1">
+                        @Context.Session.GetString("FirstName")
+                        @Context.Session.GetString("LastName")
+                    </h5>
+
+                    @if (!string.IsNullOrEmpty(Model.email))
+                    {
+                        <p class="mb-1 text-muted">
+                            <i class="bi bi-envelope"></i>
+                            <a href="@Model.EmailLink" class="text-decoration-none">
+                                @Model.email
+                            </a>
+                        </p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.phonenumber))
+                    {
+                        <p class="mb-1 text-muted">
+                            <i class="bi bi-telephone"></i>
+                            <a href="@Model.PhoneLink" class="text-decoration-none">
+                                @Model.phonenumber
+                            </a>
+                        </p>
+                    }
+
+                    @{
+                        var address = Context.Session.GetString("Address");
+                        var mapUrl = string.IsNullOrWhiteSpace(address)
+                        ? "#"
+                        : "https://www.google.com/maps/search/?api=1&query="
+                        + Uri.EscapeDataString(address);
+                    }
+
+                    @if (!string.IsNullOrEmpty(address))
+                    {
+                        <p class="mb-0 text-muted">
+                            <i class="bi bi-geo-alt"></i>
+                            <a href="@mapUrl" target="_blank" class="text-decoration-none">
+                                @address
+                            </a>
+                        </p>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-3">
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span>
+                Welcome back, <strong>@Context.Session.GetString("FirstName")</strong>!
+                You have successfully logged in.
+            </span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    @* <div class="container-fluid mt-3">
+        <div class="row g-2 mb-2">
+            
+            <div class="col-12 col-md-3">
+                <button class="btn btn-dark w-100" onclick="downloadReport()">
+                    Generate Report
+                </button>
+            </div>
+        </div>
+    </div> *@
+
+    @* <div class="container-fluid mt-4">
+        <div class="row text-center">
+            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Total Expenses</div>
+            </div>
+            <div class="col-12 col-md-4 mb-2 mb-md-0">
+                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Total Credits </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Net Balance</div>
+            </div>
+        </div>
+    </div> *@
+    <div class="container mt-4">
+        <div class="row justify-content-center text-center g-3">
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
+                    Total Expenses
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
+                    Total Credits
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
+                    Net Balance
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="container mt-4">
+        <div class="row g-4">
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card dashboard-card p-4 text-center h-100" id="AddIndustry">
+                    <span class="material-icons-round mb-3">category</span>
+                    <h6 class="fw-bold mb-0">Add Industry</h6>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card dashboard-card p-4 text-center h-100" id="AddInvestor">
+                    <span class="material-icons-round mb-3">group</span>
+                    <h6 class="fw-bold mb-0">Add Investor</h6>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card dashboard-card p-4 text-center h-100" id="AddInvestment">
+                    <span class="material-icons-round mb-3">trending_up</span>
+                    <h6 class="fw-bold mb-0">Add Investment</h6>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card dashboard-card p-4 text-center h-100" id="AddExpense">
+                    <span class="material-icons-round mb-3">receipt_long</span>
+                    <h6 class="fw-bold mb-0">Add Expense</h6>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a asp-controller="Industry" asp-action="Index" class="text-decoration-none">
+                    <div class="card dashboard-card p-4 text-center h-100">
+                        <span class="material-icons-round mb-3">Industry</span>
+                        <h6 class="fw-bold mb-0">Industries</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a asp-controller="Investor" asp-action="Index" class="text-decoration-none">
+                    <div class="card dashboard-card p-4 text-center h-100">
+                        <span class="material-icons-round mb-3">account_balance</span>
+                        <h6 class="fw-bold mb-0">Investors</h6>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a asp-controller="Investment" asp-action="Index" class="text-decoration-none">
+                    <div class="card dashboard-card p-4 text-center h-100">
+                        <span class="material-icons-round mb-3">show_chart</span>
+                        <h6 class="fw-bold mb-0">Investments</h6>
+                    </div>
+                </a>
+            </div>
+
+
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <a asp-controller="Expense" asp-action="Index" class="text-decoration-none">
+                    <div class="card dashboard-card p-4 text-center h-100">
+                        <span class="material-icons-round mb-3">analytics</span>
+                        <h6 class="fw-bold mb-0">Expenses</h6>
+                    </div>
+                </a>
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="card shadow">
+            <div class="card-body ">
+                <div class="row justify-content-center">
+                    <!-- PIE CHART -->
+                    <div class="col-12 col-lg-6 mb-4 mb-lg-0">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Investments by Investor</h6>
+
+                            <div class="dropdown">
+                                <select id="industryFilter" class="form-select form-select-sm" onchange="filterPieChart()">
+                                    <option value="">-- All Industries --</option>
+                                    @if (ViewBag.IndustryList != null)
+                                    {
+                                        foreach (var item in ViewBag.IndustryList)
+                                        {
+                                            <option value="@item.DropdownId">@item.DropdownName</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div>
+                                <button class="btn btn-dark btn-sm" onclick="downloadReport()">
+                                    <i class="bi bi-file-earmark-pdf"></i> Generate Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <canvas id="pieChart"></canvas>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container mt-4">
+        <div class="row g-3">
+
+            <div class="col-12 col-md-4">
+                <div class="card p-4 border-danger hover-card">
+                    <strong>
+                        Recent Investor:
+                        <span id="spRecentInvestor">Loading...</span>
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card p-4 border-danger hover-card">
+                    <strong>
+                        Recent Expense:
+                        <span id="spRecentExpense">Loading...</span>
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card p-4 border-success hover-card">
+                    <strong>
+                        Recent Investment:
+                        <span id="spRecentInvestment">Loading...</span>
+                    </strong>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg" style="max-width:50%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Enter Details</h5>
+                <button type="button" class="close cancel-btn" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalBody">
+                <!-- Partial view will load here -->
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btnSaveStudent" class="btn btn-success">Save</button>
+                <button type="button" class="btn cancel-btn btn-secondary" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    <script>
+        let pieChart;
+
+        // 1. Initial load and filter logic
+        function loadDashboardChart(industryId = '') {
+            let url = '/User/GetDashboardChart';
+            if (industryId) {
+                url += '?industryId=' + industryId;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const labels = data.map(x => x.name);
+                    const amounts = data.map(x => x.amount);
+
+                    if (pieChart) {
+                        pieChart.destroy();
+                    }
+
+                    pieChart = new Chart(document.getElementById('pieChart'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                data: amounts,
+                                backgroundColor: [
+                                    '#0d6efd', '#198754', '#ffc107',
+                                    '#dc3545', '#6610f2', '#20c997'
+                                ]
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
+                        }
+                    });
+                });
+        }
+
+        // 2. Triggered when dropdown changes
+        function filterPieChart() {
+            const selectedIndustryId = document.getElementById('industryFilter').value;
+            loadDashboardChart(selectedIndustryId);
+        }
+
+        // 3. UPDATED: Generate Report with Chart Image
+        function downloadReport() {
+            var industryId = document.getElementById('industryFilter').value;
+
+            // Convert current chart canvas to Image
+            var chartCanvas = document.getElementById('pieChart');
+            var chartImageBase64 = chartCanvas.toDataURL("image/png");
+
+            // Create a hidden form to POST both filter and image
+            var form = document.createElement("form");
+            form.method = "POST";
+            form.action = "/User/DownloadInvestmentPdf";
+
+            var inputId = document.createElement("input");
+            inputId.type = "hidden";
+            inputId.name = "industryId";
+            inputId.value = industryId;
+            form.appendChild(inputId);
+
+            var inputChart = document.createElement("input");
+            inputChart.type = "hidden";
+            inputChart.name = "chartImage";
+            inputChart.value = chartImageBase64;
+            form.appendChild(inputChart);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => loadDashboardChart());
+    </script>
+}
+
+<script>
+    const body = document.body;
+    const toggleBtn = document.getElementById("themeToggle");
+    const dashboard = document.querySelector(".dashboard");
+
+    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(theme) {
+        body.classList.remove("light-mode", "dark-mode");
+        body.classList.add(theme);
+
+        if (dashboard) {
+            dashboard.setAttribute("data-theme", theme);
+        }
+
+        localStorage.setItem("theme", theme);
+
+        if (toggleBtn) {
+            toggleBtn.innerHTML =
+                theme === "dark-mode"
+                    ? '<i class="bi bi-sun-fill"></i>'
+                    : '<i class="bi bi-moon-stars-fill"></i>';
+        }
+    }
+
+    const savedTheme = localStorage.getItem("theme");
+
+    if (savedTheme) {
+        applyTheme(savedTheme);
+    } else {
+        applyTheme(systemPrefersDark.matches ? "dark-mode" : "light-mode");
+    }
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+            const newTheme =
+                body.classList.contains("dark-mode")
+                    ? "light-mode"
+                    : "dark-mode";
+            applyTheme(newTheme);
+        });
+    }
+
+
+    systemPrefersDark.addEventListener("change", (e) => {
+        const savedTheme = localStorage.getItem("theme");
+        if (!savedTheme) {
+            applyTheme(e.matches ? "dark-mode" : "light-mode");
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

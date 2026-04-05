@@ -1,0 +1,55 @@
+﻿@model ExpenseTracker.Models.InvestmentModel
+
+<form id="InvestmentForm"
+      data-save-url="@Url.Action("SaveInvestment", "Investment")">
+
+    <div class="form-group">
+        <h3>Investment Information </h3>
+    </div>
+    @Html.ValidationMessageFor(m => m.topic, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Select Industry
+        @if (ViewBag.TopilList != null)
+        {
+            @Html.DropDownListFor(
+            m => m.industry_id,
+                new SelectList(ViewBag.TopilList, "DropdownId", "DropdownName"),
+                "-- Select industry --",
+                new { @class = "form-control" }
+                )
+           }
+
+    </div>
+
+    @Html.ValidationMessageFor(m => m.investor_id, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Select Investor
+        @Html.DropDownListFor(
+                m => m.investor_id,
+                new SelectList(ViewBag.InvestorList, "DropdownId", "DropdownName"),
+                "-- Select Investor --",
+                new { @class = "form-control" }
+                )
+    </div>
+
+    @Html.ValidationMessageFor(m => m.amount, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Amount
+        @Html.TextBoxFor(m => m.amount, new {
+        @class = "form-control",
+                type = "number",
+                step = "1",
+                min = "0"
+                })
+    </div>
+
+    @Html.ValidationMessageFor(m => m.investment_date, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Investment Date
+        @Html.TextBoxFor(m => m.investment_date, new {
+        @class = "form-control",
+                type = "date"
+                })
+    </div>
+
+</form>

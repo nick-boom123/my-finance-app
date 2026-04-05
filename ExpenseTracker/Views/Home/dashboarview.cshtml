@@ -1,0 +1,76 @@
+﻿<!--Dashboard Start here-->
+<div class="container-xxl py-5" id="Dashboard">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <h1 class="display-5">Dashboard</h1>
+            <p class="text-muted">Quick access to all features</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Industry Card -->
+            <div class="col-lg-3 col-md-6">
+                <a asp-controller="Industry" asp-action="Index" class="text-decoration-none">
+                    <div class="card shadow-sm h-100 text-center">
+                        <div class="card-body">
+                            <i class="fa fa-industry fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title"> Add/See Industry</h5>
+                            <p class="card-text text-muted">
+                                Manage multiple industries under one login.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Investor Card -->
+            <div class="col-lg-3 col-md-6">
+                <a asp-controller="Investor" asp-action="Index" class="text-decoration-none">
+                    <div class="card shadow-sm h-100 text-center">
+                        <div class="card-body">
+                            <i class="fa fa-users fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title"> Add/See Investor</h5>
+                            <p class="card-text text-muted">
+                                Manage single or multiple investors easily.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Investment Card -->
+            <div class="col-lg-3 col-md-6">
+                <a asp-controller="Investment" asp-action="Index" class="text-decoration-none">
+                    <div class="card shadow-sm h-100 text-center">
+                        <div class="card-body">
+                            <i class="fa fa-chart-line fa-3x text-primary mb-3"></i>
+
+                            <h5 class="card-title"> Add/See Investment</h5>
+                            <p class="card-text text-muted">
+                                Track multiple investments across industries.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+
+            <!-- Expense Card -->
+            <div class="col-lg-3 col-md-6">
+                <a asp-controller="Expense" asp-action="Index" class="text-decoration-none">
+                    <div class="card shadow-sm h-100 text-center">
+                        <div class="card-body">
+                            <i class="fa fa-receipt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title"> Add/See Expense</h5>
+                            <p class="card-text text-muted">
+                                Add expenses by topic and industry.
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div> 

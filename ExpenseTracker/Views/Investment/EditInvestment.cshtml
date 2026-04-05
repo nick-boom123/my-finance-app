@@ -1,0 +1,50 @@
+﻿@model ExpenseTracker.Models.InvestmentModel
+
+<form id="Investmentform" class="color">
+    <div class="form-group">
+        @Html.HiddenFor(m => m.investment_id)
+        @Html.HiddenFor(m => m.user_id)
+    </div>
+    @Html.ValidationMessageFor(m => m.industry_id, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Select Topic
+        @Html.DropDownListFor(
+        m => m.industry_id,
+                new SelectList(ViewBag.TopicList, "DropdownId", "DropdownName", Model.industry_id),
+                "-- Select Topic --",
+                new { @class = "form-control" }
+                )
+    </div>
+
+    @Html.ValidationMessageFor(m => m.investor_id, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Select Investor
+        @Html.DropDownListFor(
+                m => m.investor_id,
+                new SelectList(ViewBag.InvestorList, "DropdownId", "DropdownName", Model.investor_id),
+                "-- Select Investor --",
+                new { @class = "form-control" }
+                )
+    </div>
+    @Html.ValidationMessageFor(m => m.amount, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Amount
+        @Html.TextBoxFor(m => m.amount, new {
+        @class = "form-control",
+                type = "number",
+                step = "1",
+                min = "0"
+                })
+    </div>
+
+
+    <div class="form-group">
+        Investment Date
+        @Html.TextBoxFor(
+                m => m.investment_date,
+                "{0:yyyy-MM-dd}",
+                new { @class = "form-control", type = "date" }
+                )
+    </div>
+
+</form>

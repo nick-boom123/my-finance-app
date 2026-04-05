@@ -1,0 +1,389 @@
+﻿@model List<ExpenseTracker.Models.InvestmentModel>
+
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background-color: #f4f6f9;
+    }
+
+    h2 {
+        margin: 20px 0;
+        font-weight: 600;
+        color: #1f2933;
+    }
+
+    .page-wrapper {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .add-btn {
+        background: #4CAF50;
+        color: #fff;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 15px;
+        transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+        .add-btn:hover {
+            background: #43a047;
+            transform: translateY(-1px);
+        }
+
+    .table-card {
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    th, td {
+        padding: 10px 12px;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #f1f5f9;
+        color: #4b5563;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    td {
+        border-bottom: 1px solid #e5e7eb;
+        color: #111827;
+    }
+
+    tr:nth-child(even) td {
+        background-color: #f9fafb;
+    }
+
+    tr:hover td {
+        background-color: #eef2ff;
+    }
+
+    .btn.btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+        border-radius: 4px;
+        margin-right: 4px;
+    }
+
+    .modal-dialog.modal-lg {
+        max-width: 650px;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+    }
+</style>
+
+<div class="page-wrapper">
+    <button id="addinvestment" class="add-btn">Add Investment</button>
+
+    <h2>Investment List</h2>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            @* makes table scrollable on small screens *@
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Investor</th>
+                        <th>Topic</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th style="width:140px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.name</td>
+                            <td>@item.topic</td>
+                            <td>@item.amount</td>
+                            <td>@item.investment_date</td>
+                            <td>
+                                <button type="button"
+                                        onclick="editInvestment(@item.investment_id)"
+                                        class="btn btn-sm btn-primary">
+                                    Edit
+                                </button>
+
+                                <button type="button"
+                                        onclick="deleteInvestment(@item.investment_id)"
+                                        class="btn btn-sm btn-danger">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Investment</h5>
+                <button type="button" class="close cancel-btn" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalBody">
+                <!-- Partial view will load here -->
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="saveinvestment" class="btn btn-success">Save</button>
+                <button type="button" class="btn btn-secondary cancel-btn" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .add-btn {
+        background: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .save-btn {
+        background: #2196F3;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $(document).on('click', '.cancel-btn', function () {
+        // debugger;
+        $('#studentModal').modal('hide');
+    });
+        // Open modal & load partial view
+        $("#addinvestment").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateInvestment", "Investment")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show');
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+        // Save form via AJAX
+        $(document).on('click', '#saveinvestment', function () {
+            $.ajax({
+                url: '@Url.Action("SaveInvestment", "Investment")',
+                type: 'POST',
+                data: $('#InvestmentForm').serialize(),
+                 success: function (res) {
+                    // debugger;
+                    $('.text-danger').text(''); // clear old errors
+
+                    if (res.success) {
+                        $('#studentModal').modal('hide');
+                        location.reload();
+                        alert("Investment Saved Successfully!");
+                    }
+                    else if (res.validationErrors) {
+                        $.each(res.validationErrors, function (key, value) {
+                            $('[data-valmsg-for="' + key + '"]').text(value);
+                        });
+                    }
+                    else {
+                        $('#emailError').text(res.message);
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert('Error saving investment');
+                }
+            });
+        });
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+     function editInvestment(investmentId) {
+        $.ajax({
+            url: '@Url.Action("EditInvestment", "Investment")',
+            type: 'GET',
+            data: { id: investmentId },
+            success: function (data) {
+                $('#modalBody').html(data);
+                $('#studentModal').modal('show'); // ✅ Bootstrap way
+            },
+            error: function () {
+                alert('Error loading investment data');
+            }
+        });
+    }
+
+    function deleteInvestment(investmentId) {
+        if (!confirm("Are you sure you want to delete this Investment?")) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("deleteInvestment", "Investment")',
+            type: 'POST',
+            data: { id: investmentId },
+            success: function (response) {
+                if (response.success) {
+                    alert('Investment deleted successfully');
+                    location.reload(); // refresh table
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function () {
+                alert('Error deleting Investment');
+            }
+        });
+    }
+</script>
+
+
+
+<style>
+    .add-btn {
+        background: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .save-btn {
+        background: #2196F3;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+  
+    
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Open modal & load partial view
+        $("#btnAddStudent").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateInvestment", "Investment")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show'); // ✅ Bootstrap way
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+        // Save form via AJAX
+        $(document).on('click', '#btnSaveStudent', function () {
+            alert("1");
+            $.ajax({
+                url: '@Url.Action("SaveInvestment", "Investment")',
+                type: 'POST',
+                data: $('#Investmentform').serialize(),
+                 success: function (res) {
+                    // debugger;
+                    $('.text-danger').text(''); // clear old errors
+
+                    if (res.success) {
+                        $('#studentModal').modal('hide');
+                        location.reload();
+                        alert("Investment Saved Successfully!");
+                    }
+                    else if (res.validationErrors) {
+                        $.each(res.validationErrors, function (key, value) {
+                            $('[data-valmsg-for="' + key + '"]').text(value);
+                        });
+                    }
+                    else {
+                        $('#emailError').text(res.message);
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert('Error saving Investment');
+                }
+            });
+        });
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+     function editInvestment(investmentId) {
+        $.ajax({
+            url: '@Url.Action("EditInvestment", "Investment")',
+            type: 'GET',
+            data: { id: investmentId },
+            success: function (data) {
+                $('#modalBody').html(data);
+                $('#studentModal').modal('show'); // ✅ Bootstrap way
+            },
+            error: function () {
+                alert('Error loading investment data');
+            }
+        });
+    }
+
+    function deleteInvestment(investmentId) {
+        if (!confirm("Are you sure you want to delete this Investment?")) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("deleteInvestment", "Investment")',
+            type: 'POST',
+            data: { id: investmentId },
+            success: function (response) {
+                if (response.success) {
+                    alert('Investment deleted successfully');
+                    location.reload(); // refresh table
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function () {
+                alert('Error deleting Investment');
+            }
+        });
+    }
+</script>
+

@@ -1,0 +1,154 @@
+﻿@model ExpenseTracker.Models.UsersModel
+<style>
+        .btn-layer {
+        pointer-events: none;
+    }
+
+</style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $("#loginForm").on("submit", function (e) {
+            e.preventDefault();
+            debugger;
+            $.ajax({
+                url: '/User/UserLogin',
+                type: 'POST',
+                data: {
+                    userName: $("#userName").val(),
+                    pwd: $("#pwd").val()
+                },
+                success: function (response) {
+
+            debugger;
+                    if (response === false) {
+                        alert("Username or password is incorrect");
+                        return;
+                    }
+
+                     window.location.href = '/User/UserDashboard';
+                },
+                error: function () {
+                    alert("Something went wrong");
+                }
+            });
+        });
+
+    });
+</script>
+<script>
+    $(document).ready(function () {
+
+        $("#signupForm").on("submit", function (e) {
+            e.preventDefault();
+            debugger;
+            $(".text-danger").text("");
+
+            $.ajax({
+                url: '/User/SaveUser',
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function (response) {
+                    debugger;
+                    if (response.success === false && response.validationErrors) {
+
+                        $.each(response.validationErrors, function (key, value) {
+                            $('[data-valmsg-for="' + key + '"]').text(value);
+                        });
+                        return;
+                    }
+
+                    if (response.success === false && response.field) {
+                        alert(response.message);
+                        return;
+                    }
+
+                    if (response.success === true) {
+                        alert("User registered successfully 🎉");
+                        $("#signupForm")[0].reset();
+                    }
+                },
+                error: function () {
+                    alert("Server error");
+                }
+            });
+        });
+
+    });
+</script>
+
+<link rel="stylesheet" href="~/css/site.css" />
+
+<body class="dots-bg">
+    <div class="dots">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+</body>
+
+<div class="wrapper">
+    <div class="title-text">
+        <div class="title login">Login Form</div>
+        <div class="title signup">Signup Form</div>
+    </div>
+    <div class="form-container">
+        <div class="slide-controls">
+            <input type="radio" name="slide" id="login" checked>
+            <input type="radio" name="slide" id="signup">
+            <label for="login" class="slide login">Login</label>
+            <label for="signup" class="slide signup">
+                Signup
+                </label>
+            <div class="slider-tab"></div>
+        </div>
+        <div class="form-inner">
+            <form id="loginForm" class="login">
+                <div class="field">
+                    <input type="text" id="userName" placeholder="Email Address" required>
+                </div>
+                <div class="field">
+                    <input type="password" id="pwd" placeholder="Password" required>
+                </div>
+                @* <div class="pass-link"><a href="#">Forgot password?</a></div> *@
+                <div class="field btn">
+                    <div class="btn-layer"></div>
+                    <input type="submit" value="Login">
+                </div>
+                <div class="signup-link">Not a member? <a href="">Signup now</a></div>
+            </form>
+            <form id="signupForm" class="signup">
+                @Html.Partial("CreateUser", new ExpenseTracker.Models.UsersModel())
+            </form>
+          
+
+        </div>
+    </div>
+</div>
+@* <script src="~/js/site.js"></script> *@
+<script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+        const formInner = document.querySelector(".form-inner");
+        const loginText = document.querySelector(".title-text");
+        const loginBtn = document.querySelector("label.login");
+        const signupBtn = document.querySelector("label.signup");
+        const signupLink = document.querySelector(".signup-link a");
+
+        signupBtn.onclick = () => {
+            formInner.style.marginLeft = "-100%";
+            loginText.style.marginLeft = "-100%";
+        };
+
+        loginBtn.onclick = () => {
+            formInner.style.marginLeft = "0%";
+            loginText.style.marginLeft = "0%";
+        };
+
+        signupLink.onclick = () => {
+            signupBtn.click();
+            return false;
+        };
+
+    });
+
+</script>

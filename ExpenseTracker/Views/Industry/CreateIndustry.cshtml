@@ -1,0 +1,26 @@
+﻿
+@model ExpenseTracker.Models.IndustryModel
+
+<form id="Industryform" data-save-url="@Url.Action("Save", "Industry")">
+    <div class="form-group">
+        <h3>Industry Information </h3>
+    </div>
+
+    @Html.ValidationMessageFor(m => m.industry_name, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Industry Name
+        @Html.TextBoxFor(m => m.industry_name, new { @class = "form-control",
+        placeholder="Enter Industry Name"})
+    </div>
+
+    @Html.ValidationMessageFor(m => m.discription, "", new { @class = "text-danger" })
+    <div class="form-group">
+        <label>Description</label>
+        @Html.TextAreaFor(m => m.discription, new {
+        @class = "form-control",
+                rows = "4",
+                placeholder = "Enter Industry description (Max Length=250)"
+                })
+    </div>
+
+</form>

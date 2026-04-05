@@ -1,0 +1,269 @@
+﻿@model List<ExpenseTracker.Models.IndustryModel>
+<style>
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background-color: #f4f6f9;
+    }
+
+    h2 {
+        margin: 20px 0;
+        font-weight: 600;
+        color: #1f2933;
+    }
+
+    .page-wrapper {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .add-btn {
+        background: #4CAF50;
+        color: #fff;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 15px;
+        transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+        .add-btn:hover {
+            background: #43a047;
+            transform: translateY(-1px);
+        }
+
+    .table-card {
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    th, td {
+        padding: 10px 12px;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #f1f5f9;
+        color: #4b5563;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    td {
+        border-bottom: 1px solid #e5e7eb;
+        color: #111827;
+    }
+
+    tr:nth-child(even) td {
+        background-color: #f9fafb;
+    }
+
+    tr:hover td {
+        background-color: #eef2ff;
+    }
+
+    .btn.btn-sm {
+        padding: 4px 10px;
+        font-size: 12px;
+        border-radius: 4px;
+        margin-right: 4px;
+    }
+
+    .modal-dialog.modal-lg {
+        max-width: 650px;
+    }
+
+    .modal-content {
+        border-radius: 8px;
+    }
+</style>
+<div class="page-wrapper">
+    <button id="addindustry" class="add-btn">Add Industry</button>
+
+    <h2>Industry List</h2>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            @* makes table scrollable on small screens *@
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th> Industry Name</th>
+                        <th>Discription</th>
+                        @* <th>IsActive</th> *@
+                        <th style="width:140px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.industry_name</td>
+                            <td>@item.discription</td>
+                            @* <td>@item.is_active</td> *@
+                            <td>
+                                <button type="button"
+                                        onclick="editIndustry(@item.industry_id)"
+                                        class="btn btn-sm btn-primary">
+                                    Edit
+                                </button>
+
+                                <button type="button"
+                                        onclick="deleteIndustry(@item.industry_id)"
+                                        class="btn btn-sm btn-danger">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Student Modal -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg" style="max-width:50%">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Industry</h5>
+                <button type="button" class="close cancel-btn" data-dismiss="modal">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalBody">
+                <!-- Partial view will load here -->
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="saveindustry" class="btn btn-success">Save</button>
+                <button type="button" class="btn btn-secondary cancel-btn" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+    .add-btn {
+        background: #4CAF50;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .save-btn {
+        background: #2196F3;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        $(document).on('click', '.cancel-btn', function () {
+        // debugger;
+        $('#studentModal').modal('hide');
+    });
+        // Open modal & load partial view 
+        $("#addindustry").click(function () {
+            $.ajax({
+                url: '@Url.Action("CreateIndustry", "Industry")',
+                type: 'GET',
+                success: function (data) {
+                    $('#modalBody').html(data);
+                    $('#studentModal').modal('show'); // ✅ Bootstrap way
+                },
+                error: function () {
+                    alert('Error loading form');
+                }
+            });
+        });
+
+        // Save form via AJAX
+        $(document).on('click', '#saveindustry', function () {
+            $.ajax({
+                url: '@Url.Action("Save", "Industry")',
+                type: 'POST',
+                data: $('#Industryform').serialize(),
+                 success: function (res) {
+                    // debugger;
+                    $('.text-danger').text(''); // clear old errors
+
+                    if (res.success) {
+                        $('#studentModal').modal('hide');
+                        location.reload();
+                        alert("Industry Saved Successfully!");
+                    }
+                    else if (res.validationErrors) {
+                        $.each(res.validationErrors, function (key, value) {
+                            $('[data-valmsg-for="' + key + '"]').text(value);
+                        });
+                    }
+                    else {
+                        $('#emailError').text(res.message);
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert('Error saving Industry');
+                }
+            });
+        });
+
+        // Clear modal on close
+        $('#studentModal').on('hidden.bs.modal', function () {
+            $('#modalBody').html('');
+        });
+
+    });
+     function editIndustry(industryId) {
+        $.ajax({
+            url: '@Url.Action("EditIndustry", "Industry")',
+            type: 'GET',
+            data: { id: industryId },
+            success: function (data) {
+                $('#modalBody').html(data);
+                $('#studentModal').modal('show'); // ✅ Bootstrap way
+            },
+            error: function () {
+                alert('Error loading user data');
+            }
+        });
+    }
+
+    function deleteIndustry(industryID) {
+        if (!confirm("Are you sure you want to delete this Industry?")) {
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("DeleteIndustry", "Industry")',
+            type: 'POST',
+            data: { id: industryID },
+            success: function (response) {
+                if (response.success) {
+                    alert('Industry deleted successfully');
+                    location.reload(); // refresh table
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function () {
+                alert('Error deleting Industry');
+            }
+        });
+    }
+</script>
+

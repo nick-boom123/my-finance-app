@@ -1,0 +1,87 @@
+﻿@model ExpenseTracker.Models.ExpenseModel
+
+<form id="ExpenseForm"
+      data-save-url="@Url.Action("Save", "Expense")">
+
+    <div class="form-group">
+        <h3>Expense Information </h3>
+    </div>
+
+    @Html.ValidationMessageFor(m => m.topic, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Enter Topic Name
+        @if (ViewBag.TopilList != null)
+        {
+            @Html.DropDownListFor(
+            m => m.industry_id,
+                new SelectList(ViewBag.TopilList, "DropdownId", "DropdownName"),
+                "-- Select industry --",
+                new { @class = "form-control" }
+                )
+                }
+    </div>
+
+    @Html.ValidationMessageFor(m => m.amount, "", new { @class = "text-danger" })
+    <div class="form-group">
+        Amount
+        @Html.TextBoxFor(m => m.amount, new {
+        @class = "form-control",
+                type = "number",
+                step = "1",
+                min = "0"
+                })
+    </div>
+
+
+    <div class="form-group">
+        <label>Description</label>
+        @Html.TextAreaFor(m => m.discription, new {
+                @class = "form-control",
+                rows = "2",
+                placeholder = "Enter Expense description"
+                })
+    </div>
+
+    @Html.ValidationMessageFor(m => m.category, "", new { @class = "text-danger" })
+    <div class="form-group">
+        <label>Category</label>
+        @Html.DropDownListFor(m => m.category, new List<SelectListItem>
+                {
+            new SelectListItem { Text = "Select Category", Value = "" },
+                new SelectListItem { Text = "Travel", Value = "Travel" },
+                new SelectListItem { Text = "Food & Dining", Value = "Food & Dining" },
+                new SelectListItem { Text = "HealthCare", Value = "HealthCare" },
+                new SelectListItem { Text = "Entertainment", Value = "Entertainment" },
+                new SelectListItem { Text = "Shopping", Value = "Shopping" },
+                new SelectListItem { Text = "Bills & utilities", Value = "Bills" },
+                new SelectListItem { Text = "Education", Value = "Education" },
+                new SelectListItem { Text = "Business", Value = "Business" },
+                new SelectListItem { Text = "Others", Value = "Others" }
+                }, new { @class = "form-control", id = "CategoryDropdown" })
+    </div>
+
+    <div class="form-group">
+        Expense Date
+        @Html.TextBoxFor(m => m.Expense_date, new {
+        @class = "form-control",
+                type = "date"
+                })
+    </div>
+
+    @Html.ValidationMessageFor(m => m.payment_method, "", new { @class = "text-danger" })
+    <div class="form-group">
+        <label>Payment Method</label>
+        @Html.DropDownListFor(m => m.payment_method, new List<SelectListItem>
+                {
+            new SelectListItem { Text = "Select Payment Method", Value = "" },
+                new SelectListItem { Text = "UPI", Value = "UPI" },
+                new SelectListItem { Text = "Net Banking", Value = "NetBanking" },
+                new SelectListItem { Text = "Cash", Value = "Cash" },
+                new SelectListItem { Text = "Credit Card", Value = "CreditCard" },
+                new SelectListItem { Text = "Debit Card", Value = "DebitCard" },
+                new SelectListItem { Text = "Cheque", Value = "Cheque" },
+                new SelectListItem { Text = "Bitcoin", Value = "Bitcoin" }
+                }, new { @class = "form-control" })
+    </div>
+
+</form>
