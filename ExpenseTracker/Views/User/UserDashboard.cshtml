@@ -57,18 +57,24 @@
         loadRecentDetails();
     });
 
-    function loadRecentDetails() {
-        debugger;
+        function loadRecentDetails() {
         $.ajax({
             url: '/User/GetRecentDetails',
             type: 'GET',
             success: function (res) {
+
+                // EXISTING
                 $('#spRecentInvestor').text(res.investor ?? 'N/A');
                 $('#spRecentInvestment').text(res.investment ?? 'N/A');
                 $('#spRecentExpense').text(res.expense ?? 'N/A');
+
+                // ✅ NEW TOTALS
+                $('#spTotalExpense').text(res.totalExpense ?? 0);
+                $('#spTotalCredit').text(res.totalCredit ?? 0);
+                $('#spNetBalance').text(res.netBalance ?? 0);
             },
             error: function () {
-                console.error('Failed to load recent details');
+                console.error('Failed to load data');
             }
         });
     }
@@ -165,7 +171,7 @@
                 type: 'GET',
                 success: function (data) {
                     $('#modalBody').html(data);
-                    $('#studentModal').modal('show'); // ✅ Bootstrap way
+                    $('#studentModal').modal('show');
                 },
                 error: function () {
                     alert('Error loading form');
@@ -297,55 +303,31 @@
         <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
             <span>
-                Welcome back, <strong>@Context.Session.GetString("FirstName")</strong>!
+                Welcome <strong>@Context.Session.GetString("FirstName"+" "+"LastName")</strong>!
                 You have successfully logged in.
             </span>
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
         </div>
     </div>
 
-    @* <div class="container-fluid mt-3">
-        <div class="row g-2 mb-2">
-            
-            <div class="col-12 col-md-3">
-                <button class="btn btn-dark w-100" onclick="downloadReport()">
-                    Generate Report
-                </button>
-            </div>
-        </div>
-    </div> *@
-
-    @* <div class="container-fluid mt-4">
-        <div class="row text-center">
-            <div class="col-12 col-md-4 mb-2 mb-md-0">
-                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Total Expenses</div>
-            </div>
-            <div class="col-12 col-md-4 mb-2 mb-md-0">
-                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Total Credits </div>
-            </div>
-            <div class="col-12 col-md-4">
-                <div class="bg-secondary text-white rounded-pill p-3 fw-bold">Net Balance</div>
-            </div>
-        </div>
-    </div> *@
+    
     <div class="container mt-4">
         <div class="row justify-content-center text-center g-3">
-
             <div class="col-12 col-sm-6 col-lg-3">
                 <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
-                    Total Expenses
+                    Total Expenses: <span id="spTotalExpense">0</span>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-lg-3">
                 <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
-                    Total Credits
+                    Total Credits: <span id="spTotalCredit">0</span>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-lg-3">
                 <div class="card bg-secondary text-white rounded-pill shadow-sm p-3 fw-bold">
-                    Net Balance
+                    Net Balance: <span id="spNetBalance">0</span>
                 </div>
             </div>
 
@@ -522,86 +504,86 @@
 
 
 
-    <script>
-        let pieChart;
+<script>
+    let pieChart;
 
-        // 1. Initial load and filter logic
-        function loadDashboardChart(industryId = '') {
-            let url = '/User/GetDashboardChart';
-            if (industryId) {
-                url += '?industryId=' + industryId;
-            }
+    // 1. Initial load and filter logic
+    function loadDashboardChart(industryId = '') {
+        let url = '/User/GetDashboardChart';
+        if (industryId) {
+            url += '?industryId=' + industryId;
+        }
 
-            fetch(url)
-                .then(response => response.json())
-                .then(data => {
-                    const labels = data.map(x => x.name);
-                    const amounts = data.map(x => x.amount);
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const labels = data.map(x => x.name);
+                const amounts = data.map(x => x.amount);
 
-                    if (pieChart) {
-                        pieChart.destroy();
-                    }
+                if (pieChart) {
+                    pieChart.destroy();
+                }
 
-                    pieChart = new Chart(document.getElementById('pieChart'), {
-                        type: 'doughnut',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                data: amounts,
-                                backgroundColor: [
-                                    '#0d6efd', '#198754', '#ffc107',
-                                    '#dc3545', '#6610f2', '#20c997'
-                                ]
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'bottom' }
-                            }
+                pieChart = new Chart(document.getElementById('pieChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: amounts,
+                            backgroundColor: [
+                                '#0d6efd', '#198754', '#ffc107',
+                                '#dc3545', '#6610f2', '#20c997'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
                         }
-                    });
+                    }
                 });
-        }
+            });
+    }
 
-        // 2. Triggered when dropdown changes
-        function filterPieChart() {
-            const selectedIndustryId = document.getElementById('industryFilter').value;
-            loadDashboardChart(selectedIndustryId);
-        }
+    // 2. Triggered when dropdown changes
+    function filterPieChart() {
+        const selectedIndustryId = document.getElementById('industryFilter').value;
+        loadDashboardChart(selectedIndustryId);
+    }
 
-        // 3. UPDATED: Generate Report with Chart Image
-        function downloadReport() {
-            var industryId = document.getElementById('industryFilter').value;
+    // 3. UPDATED: Generate Report with Chart Image
+    function downloadReport() {
+        var industryId = document.getElementById('industryFilter').value;
 
-            // Convert current chart canvas to Image
-            var chartCanvas = document.getElementById('pieChart');
-            var chartImageBase64 = chartCanvas.toDataURL("image/png");
+        // Convert current chart canvas to Image
+        var chartCanvas = document.getElementById('pieChart');
+        var chartImageBase64 = chartCanvas.toDataURL("image/png");
 
-            // Create a hidden form to POST both filter and image
-            var form = document.createElement("form");
-            form.method = "POST";
-            form.action = "/User/DownloadInvestmentPdf";
+        // Create a hidden form to POST both filter and image
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/User/DownloadInvestmentPdf";
 
-            var inputId = document.createElement("input");
-            inputId.type = "hidden";
-            inputId.name = "industryId";
-            inputId.value = industryId;
-            form.appendChild(inputId);
+        var inputId = document.createElement("input");
+        inputId.type = "hidden";
+        inputId.name = "industryId";
+        inputId.value = industryId;
+        form.appendChild(inputId);
 
-            var inputChart = document.createElement("input");
-            inputChart.type = "hidden";
-            inputChart.name = "chartImage";
-            inputChart.value = chartImageBase64;
-            form.appendChild(inputChart);
+        var inputChart = document.createElement("input");
+        inputChart.type = "hidden";
+        inputChart.name = "chartImage";
+        inputChart.value = chartImageBase64;
+        form.appendChild(inputChart);
 
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-        }
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+    }
 
-        document.addEventListener('DOMContentLoaded', () => loadDashboardChart());
-    </script>
+    document.addEventListener('DOMContentLoaded', () => loadDashboardChart());
+</script>
 }
 
 <script>

@@ -1,51 +1,44 @@
 using ExpenseTracker.EntityFramework;
-using Microsoft.AspNetCore.Identity.Data;
-
-//using ExpenseTracker.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ✅ Add services
 builder.Services.AddControllersWithViews();
 builder.Services.AddSession();
-builder.Services.AddDbContext<ProjectContext>(options=>
+
+builder.Services.AddDbContext<ProjectContext>(options =>
 {
-    var connectionString = builder.Configuration.GetConnectionString("Defaultconnection");
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection"); // ✅ FIXED
     options.UseSqlServer(connectionString);
-}
-);
+});
 
 var app = builder.Build();
-app.UseStaticFiles(new StaticFileOptions
+
+// ✅ Developer exception page (correct place)
+if (app.Environment.IsDevelopment())
 {
-    FileProvider = new PhysicalFileProvider(
-        Path.Combine(builder.Environment.ContentRootPath, "templatecontent")
-    ),
-    RequestPath = "/templatecontent"
-});
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+    app.UseDeveloperExceptionPage();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
+
 app.UseRouting();
-app.UseSession();
+
+app.UseSession(); // ✅ only once
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

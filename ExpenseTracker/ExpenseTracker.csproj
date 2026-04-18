@@ -19,8 +19,12 @@
     <PackageReference Include="QuestPDF" Version="2026.2.4" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="TemplateContent\" />
-  </ItemGroup>
+  <!-- Copy TemplateContent into wwwroot/templatecontent so default static file middleware serves it -->
+  <Target Name="CopyTemplateContent" BeforeTargets="Build;Publish">
+    <ItemGroup>
+      <TemplateFiles Include="TemplateContent\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TemplateFiles)" DestinationFiles="@(TemplateFiles->'wwwroot\templatecontent\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 
 </Project>

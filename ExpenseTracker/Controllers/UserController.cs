@@ -51,6 +51,7 @@ namespace ExpenseTracker.Controllers
 
             return Json(data);
         }
+        
         public JsonResult GetRecentDetails()
         {
             int userId = (int)HttpContext.Session.GetInt32("UserId");
@@ -73,11 +74,26 @@ namespace ExpenseTracker.Controllers
                 .Select(x => x.Amount)
                 .FirstOrDefault();
 
+            //total
+            var totalExpense = _context.Expenses
+        .Where(x => x.UserId == userId)
+        .Sum(x => (decimal?)x.Amount) ?? 0;
+
+            var totalCredit = _context.Investments
+                .Where(x => x.UserId == userId)
+                .Sum(x => (decimal?)x.Amount) ?? 0;
+
+            var netBalance = totalCredit - totalExpense;
+
             return Json(new
             {
                 investor = recentInvestor,
                 investment = recentInvestment,
-                expense = recentExpense
+                expense = recentExpense,
+                //new
+                totalExpense = totalExpense,
+                totalCredit = totalCredit,
+                netBalance = netBalance
             });
 
         }
@@ -242,44 +258,7 @@ namespace ExpenseTracker.Controllers
 
             return File(pdfBytes, "application/pdf", $"Report_{DateTime.Now:yyyyMMdd}.pdf");
         }
-        //[HttpPost] // MUST BE POST to handle the large image string
-        //public IActionResult DownloadInvestmentPdf(int? industryId, string chartImage)
-        //{
-        //    QuestPDF.Settings.License = LicenseType.Community;
-        //    int userId = (int)HttpContext.Session.GetInt32("UserId");
-
-        //    // 1. Fetch filtered data
-        //    var query = from i in _context.Investments
-        //                join v in _context.Investors on i.InvestorId equals v.InvestorId
-        //                where i.UserId == userId
-        //                select new { i, v };
-
-        //    if (industryId.HasValue && industryId.Value > 0)
-        //    {
-        //        query = query.Where(q => q.i.IndustryId == industryId.Value);
-        //    }
-
-        //    var data = query.Select(q => new
-        //    {
-        //        Name = q.v.FirstName + " " + q.v.LastName,
-        //        Amount = q.i.Amount ?? 0
-        //    }).ToList<dynamic>();
-
-        //    // 2. Convert Base64 Chart String to Bytes
-        //    byte[] chartBytes = null;
-        //    if (!string.IsNullOrEmpty(chartImage))
-        //    {
-        //        // Extract the actual base64 string from the DataURL
-        //        var base64Data = chartImage.Contains(",") ? chartImage.Split(',')[1] : chartImage;
-        //        chartBytes = Convert.FromBase64String(base64Data);
-        //    }
-
-        //    // 3. Generate PDF with both data and image
-        //    var document = new InvestmentReportDocument(data, chartBytes);
-        //    byte[] pdfBytes = document.GeneratePdf();
-
-        //    return File(pdfBytes, "application/pdf", "Investment_Report.pdf");
-        //}
+        
         [HttpGet]
         public IActionResult GetExpensePieData(string period)
         {
@@ -401,6 +380,7 @@ namespace ExpenseTracker.Controllers
 
             return RedirectToAction("Index");
         }
+
 
         [HttpPost]
         public JsonResult DeleteUser(int id)
